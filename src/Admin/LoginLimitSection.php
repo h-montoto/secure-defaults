@@ -10,6 +10,7 @@ use SecureDefaults\LoginLimit\ClientIp;
 use SecureDefaults\LoginLimit\IpRange;
 use SecureDefaults\LoginLimit\Settings;
 use SecureDefaults\Utils\Config;
+use SecureDefaults\Utils\TextList;
 
 final class LoginLimitSection implements SettingsSection
 {
@@ -29,7 +30,7 @@ final class LoginLimitSection implements SettingsSection
      */
     public function sanitize($input): array
     {
-        $proxies = Settings::proxyList(is_array($input) ? $input['trusted_proxies'] ?? [] : []);
+        $proxies = TextList::parse(is_array($input) ? $input['trusted_proxies'] ?? [] : []);
         $rejected = array_filter($proxies, static fn (string $proxy): bool => null === IpRange::canonicalRange($proxy));
 
         if ([] !== $rejected) {

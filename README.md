@@ -171,7 +171,9 @@ add_filter('secure_defaults_disable_embeds', '__return_false');
 
 ### Public REST API routes
 
-Some plugins need the REST API for visitors who are not logged in. The routes that Complianz uses for its cookie banner, consent, privacy requests and website scan are allowed by default. Add the ones your site needs, exactly or with a trailing `*` for everything below a path:
+Some plugins need the REST API for visitors who are not logged in. The routes that Complianz uses for its cookie banner, consent, privacy requests and website scan are allowed by default. Manage them under **REST API** in the **Secure Defaults** menu: turn the Complianz ones off, or add the ones your site needs, exactly or with a trailing `/*` for everything below a path.
+
+Code overrides the settings page:
 
 ```php
 add_filter('secure_defaults_public_rest_routes', function (array $routes): array {
