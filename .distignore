@@ -22,6 +22,9 @@ composer.json
 composer.lock
 skills-lock.json
 
+# Release build folder: the workflow creates it inside the folder it copies
+/dist
+
 # Test and CI artifacts
 .phpunit.result.cache
 phpunit.xml
