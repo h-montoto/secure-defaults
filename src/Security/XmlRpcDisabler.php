@@ -6,13 +6,15 @@ namespace SecureDefaults\Security;
 
 defined('ABSPATH') || exit;
 
+use SecureDefaults\Core\Module;
+
 /**
  * Disables XML-RPC and pingbacks completely.
  *
  * Defense in depth: even if a plugin re-enables XML-RPC, the pingback
  * methods are still removed and the X-Pingback header is stripped.
  */
-final class XmlRpcDisabler
+final class XmlRpcDisabler implements Module
 {
     public function register(): void
     {

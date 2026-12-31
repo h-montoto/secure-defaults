@@ -6,6 +6,8 @@ namespace SecureDefaults\Cleanup;
 
 defined('ABSPATH') || exit;
 
+use SecureDefaults\Core\Module;
+
 /**
  * Removes all WordPress emoji-related assets and functionality.
  *
@@ -16,7 +18,7 @@ defined('ABSPATH') || exit;
  * - TinyMCE emoji plugin
  * - DNS prefetch hint for the emoji SVG CDN
  */
-final class EmojiDisabler
+final class EmojiDisabler implements Module
 {
     public function register(): void
     {

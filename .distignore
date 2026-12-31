@@ -18,8 +18,13 @@
 # Dev dependencies
 node_modules
 vendor
+composer.json
+composer.lock
+skills-lock.json
 
 # Test and CI artifacts
 .phpunit.result.cache
 phpunit.xml
+phpunit.xml.dist
+tests
 phpcs.xml

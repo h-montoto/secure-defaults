@@ -46,8 +46,9 @@ register_deactivation_hook(__FILE__, function (): void {
     flush_rewrite_rules();
 });
 
-// Boot the plugin after all plugins are loaded so third-party filters can override defaults
-add_action('plugins_loaded', function (): void {
+// Boot once the theme's functions.php has been loaded, so filters added there (or in any
+// plugin) can override the defaults. Every hook used by the modules fires later than this.
+add_action('after_setup_theme', function (): void {
     $plugin = new \SecureDefaults\Core\Plugin();
     $plugin->run();
-}, 10);
+}, PHP_INT_MAX);

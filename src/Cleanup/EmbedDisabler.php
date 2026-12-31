@@ -6,6 +6,8 @@ namespace SecureDefaults\Cleanup;
 
 defined('ABSPATH') || exit;
 
+use SecureDefaults\Core\Module;
+
 /**
  * Disables WordPress oEmbed and the wp-embed script.
  *
@@ -14,10 +16,13 @@ defined('ABSPATH') || exit;
  * - wp-embed.min.js (loaded in footer)
  * - oEmbed REST route (/wp-json/oembed/...)
  * - Embed rewrite rules (?embed=true)
- * - oEmbed data parsing and pre-result filters
+ * - oEmbed pre-result filter
  * - oEmbed external URL discovery
+ *
+ * wp_filter_oembed_result is deliberately left in place: it sanitises the HTML
+ * returned by untrusted oEmbed providers.
  */
-final class EmbedDisabler
+final class EmbedDisabler implements Module
 {
     public function register(): void
     {
@@ -38,7 +43,6 @@ final class EmbedDisabler
         remove_action('wp_head', 'wp_oembed_add_discovery_links');
         remove_action('wp_head', 'wp_oembed_add_host_js');
         remove_action('rest_api_init', 'wp_oembed_register_route');
-        remove_filter('oembed_dataparse', 'wp_filter_oembed_result', 10);
         remove_filter('pre_oembed_result', 'wp_filter_pre_oembed_result', 10);
     }
 

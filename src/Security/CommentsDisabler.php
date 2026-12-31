@@ -6,6 +6,8 @@ namespace SecureDefaults\Security;
 
 defined('ABSPATH') || exit;
 
+use SecureDefaults\Core\Module;
+
 /**
  * Disables the WordPress comment system site-wide.
  *
@@ -17,7 +19,7 @@ defined('ABSPATH') || exit;
  * - Disabling the /wp/v2/comments REST endpoint
  * - Redirecting direct access to comment admin pages
  */
-final class CommentsDisabler
+final class CommentsDisabler implements Module
 {
     public function register(): void
     {

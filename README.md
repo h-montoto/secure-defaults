@@ -31,10 +31,16 @@ That's it. All features are enabled by default.
 | Disable comments globally (all post types, REST endpoint, admin UI) | `secure_defaults_disable_comments` |
 | Disable XML-RPC and pingbacks | `secure_defaults_disable_xmlrpc` |
 | Restrict REST API to authenticated users only | `secure_defaults_restrict_rest_api` |
-| Remove `/wp/v2/users` REST endpoint | `secure_defaults_restrict_rest_users` |
-| Block `?author=N` user enumeration | `secure_defaults_prevent_user_enumeration` |
+| Hide `/wp/v2/users` REST endpoints from anonymous visitors | `secure_defaults_restrict_rest_users` |
+| Prevent user enumeration (`?author=N`, users sitemap, login and lost password errors) | `secure_defaults_prevent_user_enumeration` |
 | Disable file editor in wp-admin (`DISALLOW_FILE_EDIT`) | `secure_defaults_admin_hardening` |
 | Remove dashboard widgets (Recent Comments, WP Events & News) | `secure_defaults_admin_hardening` |
+
+**Optional, off by default:** redirect author archives (`/author/name/`) to the home page for anonymous visitors. Themes commonly link to them, so you have to opt in:
+
+```php
+add_filter('secure_defaults_disable_author_archives', '__return_true');
+```
 
 ### Cleanup
 
@@ -127,7 +133,17 @@ These require server-level configuration and are intentionally outside the scope
 - **REST API**: Logged-in users (including the Gutenberg block editor) are never blocked. The restriction only applies to unauthenticated requests. Explicit authentication from other plugins (Application Passwords, OAuth) is respected.
 - **DISALLOW_FILE_EDIT**: Checked with `defined()` before defining — safe if already set in `wp-config.php`.
 - **No side effects on deactivation**: All changes are runtime hooks. Deactivating the plugin restores WordPress defaults immediately.
-- **Author archives**: Logged-in users can still access author archives; only unauthenticated `?author=N` probing is blocked.
+- **Lost password**: The form always answers that the email was sent. If the mail server fails, visitors no longer see it: check your mail logs.
+- **Author archives**: Public `/author/name/` archives keep working by default; only unauthenticated `?author=N` probing is blocked.
+
+---
+
+## Development
+
+```bash
+composer install
+composer test
+```
 
 ---
 

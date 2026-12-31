@@ -6,7 +6,7 @@ namespace SecureDefaults\Security;
 
 defined('ABSPATH') || exit;
 
-use SecureDefaults\Utils\Config;
+use SecureDefaults\Core\Module;
 
 /**
  * Restricts REST API access to authenticated users only.
@@ -17,15 +17,12 @@ use SecureDefaults\Utils\Config;
  *   is preserved by checking for an existing non-null, non-error $result.
  * - Runs at priority 99 so other auth plugins have had a chance to authenticate first.
  */
-final class RestApiHardener
+final class RestApiHardener implements Module
 {
     public function register(): void
     {
         // Restrict unauthenticated REST API access (priority 99 = late, after other auth plugins)
         add_filter('rest_authentication_errors', [$this, 'restrictRestApi'], 99);
-
-        // Optionally remove the /wp/v2/users endpoint
-        add_filter('rest_endpoints', [$this, 'removeUserEndpoints'], 10);
     }
 
     /**
@@ -61,26 +58,5 @@ final class RestApiHardener
             __('REST API access is restricted to authenticated users.', 'secure-defaults'),
             ['status' => 401]
         );
-    }
-
-    /**
-     * Remove the /wp/v2/users endpoint if restrict_rest_users is enabled.
-     *
-     * @param array<string, mixed> $endpoints
-     * @return array<string, mixed>
-     */
-    public function removeUserEndpoints(array $endpoints): array
-    {
-        if (!Config::isEnabled('restrict_rest_users')) {
-            return $endpoints;
-        }
-
-        foreach (array_keys($endpoints) as $route) {
-            if (str_starts_with($route, '/wp/v2/users')) {
-                unset($endpoints[$route]);
-            }
-        }
-
-        return $endpoints;
     }
 }

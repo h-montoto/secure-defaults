@@ -19,8 +19,8 @@ Secure Defaults applies opinionated security hardening as a baseline for any Wor
 * Disable comments globally (all post types, REST endpoint, admin UI)
 * Disable XML-RPC and pingbacks
 * Restrict REST API to authenticated users only (Gutenberg-safe)
-* Remove `/wp/v2/users` REST endpoint
-* Block `?author=N` user enumeration
+* Hide `/wp/v2/users` REST endpoints from anonymous visitors
+* Prevent user enumeration (`?author=N`, users sitemap, login and lost password errors)
 * Disable file editor in wp-admin (`DISALLOW_FILE_EDIT`)
 * Remove noisy dashboard widgets
 
@@ -59,6 +59,7 @@ Available filters:
 * `secure_defaults_restrict_rest_api`
 * `secure_defaults_restrict_rest_users`
 * `secure_defaults_prevent_user_enumeration`
+* `secure_defaults_disable_author_archives` (off by default)
 * `secure_defaults_admin_hardening`
 * `secure_defaults_clean_head`
 * `secure_defaults_disable_emojis`
