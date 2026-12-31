@@ -14,13 +14,22 @@ use SecureDefaults\Core\Module;
  * Covers:
  * - ?author=N requests, in any form WordPress accepts (1 | 1, | 1x | -1 ...)
  * - The users sitemap (/wp-sitemap-users-1.xml)
- * - Login errors that reveal whether an account exists
+ * - Login and lost password errors that reveal whether an account exists
  *
  * The REST API is covered by RestUsersHardener.
  */
 final class UserEnumerationProtection implements Module
 {
     private const REVEALING_LOGIN_ERRORS = ['invalid_username', 'invalid_email', 'incorrect_password'];
+
+    /** Except for the first two, they only happen when the account exists, so they reveal it too. */
+    private const REVEALING_LOST_PASSWORD_ERRORS = [
+        'invalid_email',
+        'invalidcombo',
+        'no_password_reset',
+        'could_not_save',
+        'retrieve_password_email_failure',
+    ];
 
     public function register(): void
     {
@@ -30,6 +39,9 @@ final class UserEnumerationProtection implements Module
 
         // Priority 100: after every core authentication handler (20-99)
         add_filter('authenticate', [$this, 'hideAccountExistence'], 100);
+
+        // Fires after every possible failure and before the form is printed
+        add_action('lost_password', [$this, 'hideAccountExistenceOnLostPassword']);
     }
 
     /**
@@ -78,5 +90,36 @@ final class UserEnumerationProtection implements Module
             'incorrect_password',
             __('<strong>Error:</strong> The username or password is incorrect.', 'secure-defaults')
         );
+    }
+
+    /**
+     * Respond as if the email had been sent, whether or not the account exists.
+     *
+     * Unrelated errors (an empty field, a captcha...) are still shown, without the
+     * revealing ones that may come along with them.
+     *
+     * @param mixed $errors
+     */
+    public function hideAccountExistenceOnLostPassword($errors): void
+    {
+        if (!is_wp_error($errors) || [] === array_intersect($errors->get_error_codes(), self::REVEALING_LOST_PASSWORD_ERRORS)) {
+            return;
+        }
+
+        foreach (self::REVEALING_LOST_PASSWORD_ERRORS as $code) {
+            $errors->remove($code);
+        }
+
+        if ($errors->has_errors()) {
+            return;
+        }
+
+        // Must match the redirect wp-login.php does on success
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the core form has no nonce
+        $requested = $_REQUEST['redirect_to'] ?? '';
+        $requested = is_string($requested) ? sanitize_url(wp_unslash($requested)) : '';
+
+        wp_safe_redirect('' !== $requested ? $requested : 'wp-login.php?checkemail=confirm');
+        exit;
     }
 }
