@@ -32,7 +32,7 @@ That's it. Every feature is enabled by default unless noted below.
 | Limit failed logins per user and IP | `secure_defaults_login_attempt_limit` |
 | Disable comments globally (all post types, REST endpoint, admin UI) | `secure_defaults_disable_comments` |
 | Disable XML-RPC and pingbacks | `secure_defaults_disable_xmlrpc` |
-| Restrict REST API to authenticated users only | `secure_defaults_restrict_rest_api` |
+| Restrict REST API to authenticated users, except [public routes](#public-rest-api-routes) | `secure_defaults_restrict_rest_api` |
 | Hide `/wp/v2/users` REST endpoints from anonymous visitors | `secure_defaults_restrict_rest_users` |
 | Prevent user enumeration (`?author=N`, users sitemap, login and lost password errors) | `secure_defaults_prevent_user_enumeration` |
 | Disable file editor in wp-admin (`DISALLOW_FILE_EDIT`) | `secure_defaults_admin_hardening` |
@@ -147,7 +147,7 @@ add_filter('secure_defaults_disable_comments', '__return_false');
 // Keep XML-RPC enabled
 add_filter('secure_defaults_disable_xmlrpc', '__return_false');
 
-// Allow public REST API access
+// Allow public REST API access (to open only some routes, see "Public REST API routes")
 add_filter('secure_defaults_restrict_rest_api', '__return_false');
 
 // Keep /wp/v2/users endpoint available
@@ -168,6 +168,21 @@ add_filter('secure_defaults_disable_emojis', '__return_false');
 // Keep oEmbed support
 add_filter('secure_defaults_disable_embeds', '__return_false');
 ```
+
+### Public REST API routes
+
+Some plugins need the REST API for visitors who are not logged in. The routes that Complianz uses for its cookie banner, consent, privacy requests and website scan are allowed by default. Add the ones your site needs, exactly or with a trailing `*` for everything below a path:
+
+```php
+add_filter('secure_defaults_public_rest_routes', function (array $routes): array {
+    $routes[] = '/my-forms/v1/submit';
+    $routes[] = '/my-shop/v1/cart/*';
+
+    return $routes;
+});
+```
+
+A blocked route answers with a 401 status and the `rest_not_authorized` code. Allowed routes still apply their own permission checks.
 
 ### Disable everything (use as a conditional baseline)
 
@@ -213,7 +228,7 @@ These require server-level configuration and are intentionally outside the scope
 
 ## Safety guarantees
 
-- **REST API**: Logged-in users (including the Gutenberg block editor) are never blocked. The restriction only applies to unauthenticated requests. Explicit authentication from other plugins (Application Passwords, OAuth) is respected.
+- **REST API**: Logged-in users (including the Gutenberg block editor) are never blocked. The restriction only applies to unauthenticated requests outside the public routes. Explicit authentication from other plugins (Application Passwords, OAuth) is respected.
 - **DISALLOW_FILE_EDIT**: Checked with `defined()` before defining — safe if already set in `wp-config.php`.
 - **Deactivation**: Restores WordPress defaults immediately, including password-only logins. Two-factor data is kept until you uninstall the plugin.
 - **Lost password**: The form always answers that the email was sent. If the mail server fails, visitors no longer see it: check your mail logs.
