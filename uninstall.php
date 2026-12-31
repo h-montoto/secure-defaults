@@ -22,6 +22,7 @@ foreach ($secure_defaults_sites as $secure_defaults_site) {
     delete_option('secure_defaults_2fa');
     delete_option('secure_defaults_2fa_enforced_since');
     delete_option('secure_defaults_login_limit');
+    delete_option('secure_defaults_rest_api');
 
     if (is_multisite()) {
         restore_current_blog();

@@ -20,23 +20,6 @@ use SecureDefaults\Core\Module;
  */
 final class RestApiHardener implements Module
 {
-    /**
-     * Routes that plugins need to serve anonymous visitors. A trailing "*" matches
-     * anything below that path.
-     */
-    private const PUBLIC_ROUTES = [
-        // Complianz: cookie banner, consent and privacy requests
-        '/complianz/v1/banner',
-        '/complianz/v1/cookie_data',
-        '/complianz/v1/manage_consent_html',
-        '/complianz/v1/track',
-        '/complianz/v1/consent-area/*',
-        '/complianz/v1/datarequests',
-        // Complianz: website scan results, sent by its servers
-        '/complianz/v1/wsc-scan',
-        '/complianz/v1/wsc-checks',
-    ];
-
     public function register(): void
     {
         // Restrict unauthenticated REST API access (priority 99 = late, after other auth plugins)
@@ -96,14 +79,8 @@ final class RestApiHardener implements Module
             return false;
         }
 
-        $publicRoutes = apply_filters('secure_defaults_public_rest_routes', self::PUBLIC_ROUTES);
-
-        if (!is_array($publicRoutes)) {
-            return false;
-        }
-
-        foreach ($publicRoutes as $publicRoute) {
-            if (is_string($publicRoute) && $this->matches($publicRoute, $requested)) {
+        foreach (RestApiSettings::publicRoutes() as $publicRoute) {
+            if ($this->matches($publicRoute, $requested)) {
                 return true;
             }
         }
