@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Secure Defaults
  * Plugin URI:  https://github.com/h-montoto/secure-defaults
- * Description: Baseline security hardening for WordPress. Disables comments, XML-RPC, restricts REST API, prevents user enumeration, and removes unnecessary head output.
+ * Description: Baseline security hardening for WordPress. Adds two-factor authentication, disables comments, XML-RPC, restricts REST API, prevents user enumeration, and removes unnecessary head output.
  * Version:     0.0.1
  * Requires at least: 6.0
  * Requires PHP: 8.0

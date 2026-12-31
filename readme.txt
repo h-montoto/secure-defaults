@@ -1,6 +1,6 @@
 === Secure Defaults ===
 Contributors: hmontoto
-Tags: security, hardening, comments, xmlrpc, rest-api
+Tags: security, hardening, two-factor, xmlrpc, rest-api
 Requires at least: 6.0
 Tested up to: 6.9
 Stable tag: 0.0.1
@@ -12,10 +12,11 @@ Baseline security hardening for WordPress. Disables comments, XML-RPC, restricts
 
 == Description ==
 
-Secure Defaults applies opinionated security hardening as a baseline for any WordPress installation. It works entirely through WordPress hooks — no database writes, no persistent state. Deactivating the plugin fully restores the original behaviour.
+Secure Defaults applies opinionated security hardening as a baseline for any WordPress installation. It works through WordPress hooks. The only data it stores is its own settings and each user's two-factor configuration, and both are removed when you uninstall it.
 
 **Security features:**
 
+* Two-factor authentication with Google Authenticator or any TOTP app, mandatory for administrators and editors after 7 days
 * Disable comments globally (all post types, REST endpoint, admin UI)
 * Disable XML-RPC and pingbacks
 * Restrict REST API to authenticated users only (Gutenberg-safe)
@@ -42,7 +43,7 @@ See the full filter list in the FAQ section.
 1. Upload the plugin folder to `/wp-content/plugins/`.
 2. Activate the plugin from **Plugins > Installed Plugins**.
 
-All features are enabled by default. No configuration required.
+Features are enabled by default. Use the **Secure Defaults** menu to choose which roles must use two-factor authentication.
 
 == Frequently Asked Questions ==
 
@@ -54,6 +55,10 @@ Add the relevant filter to your theme's `functions.php` or a site-specific plugi
 
 Available filters:
 
+* `secure_defaults_two_factor_auth`
+* `secure_defaults_2fa_required_roles`
+* `secure_defaults_2fa_grace_days`
+* `secure_defaults_2fa_allow_application_passwords`
 * `secure_defaults_disable_comments`
 * `secure_defaults_disable_xmlrpc`
 * `secure_defaults_restrict_rest_api`
@@ -64,6 +69,18 @@ Available filters:
 * `secure_defaults_clean_head`
 * `secure_defaults_disable_emojis`
 * `secure_defaults_disable_embeds`
+
+= I lost my phone. How do I log in? =
+
+Use one of your recovery codes, or ask an administrator to reset two-factor authentication from your user profile. With server access, run `wp secure-defaults 2fa reset <user>` or add `define('SECURE_DEFAULTS_DISABLE_2FA', true);` to `wp-config.php`.
+
+= Why did my application passwords stop working? =
+
+They skip two-factor authentication, so they are turned off for the roles that must use it. Allow them with the `secure_defaults_2fa_allow_application_passwords` filter.
+
+= Does the plugin contact external services? =
+
+No. The QR code is drawn in your browser with the bundled [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) library (MIT).
 
 = Will this break the Gutenberg block editor? =
 
@@ -76,7 +93,7 @@ Yes, intentionally. If you need XML-RPC for a specific plugin, disable the featu
 
 = Does deactivating the plugin undo all changes? =
 
-Yes. All modifications are runtime hooks. Deactivating the plugin immediately restores WordPress defaults. The only exception is `DISALLOW_FILE_EDIT` — if it was already defined in `wp-config.php`, the plugin does not touch it.
+Yes. Deactivating the plugin immediately restores WordPress defaults. Two-factor data and settings are kept until you uninstall it. The only exception is `DISALLOW_FILE_EDIT` — if it was already defined in `wp-config.php`, the plugin does not touch it.
 
 == Screenshots ==
 

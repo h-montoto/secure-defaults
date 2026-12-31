@@ -15,3 +15,4 @@ require_once SECURE_DEFAULTS_DIR . 'src/Core/Autoloader.php';
 \SecureDefaults\Core\Autoloader::register();
 
 require_once __DIR__ . '/Stubs/WP_Error.php';
+require_once __DIR__ . '/Stubs/WP_User.php';

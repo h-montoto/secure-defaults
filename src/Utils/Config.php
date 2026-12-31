@@ -9,6 +9,7 @@ defined('ABSPATH') || exit;
 use SecureDefaults\Cleanup;
 use SecureDefaults\Core\Module;
 use SecureDefaults\Security;
+use SecureDefaults\TwoFactor;
 
 /**
  * Central configuration for Secure Defaults.
@@ -30,6 +31,7 @@ final class Config
      * @var array<string, array{default: bool, module: class-string<Module>}>
      */
     private const FEATURES = [
+        'two_factor_auth'          => ['default' => true, 'module' => TwoFactor\TwoFactorModule::class],
         'disable_comments'         => ['default' => true, 'module' => Security\CommentsDisabler::class],
         'disable_xmlrpc'           => ['default' => true, 'module' => Security\XmlRpcDisabler::class],
         'restrict_rest_api'        => ['default' => true, 'module' => Security\RestApiHardener::class],
