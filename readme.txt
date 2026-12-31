@@ -20,7 +20,7 @@ Secure Defaults applies opinionated security hardening as a baseline for any Wor
 * Disable XML-RPC and pingbacks
 * Restrict REST API to authenticated users only (Gutenberg-safe)
 * Hide `/wp/v2/users` REST endpoints from anonymous visitors
-* Prevent user enumeration (`?author=N`, users sitemap, login errors)
+* Prevent user enumeration (`?author=N`, users sitemap, login and lost password errors)
 * Disable file editor in wp-admin (`DISALLOW_FILE_EDIT`)
 * Remove noisy dashboard widgets
 

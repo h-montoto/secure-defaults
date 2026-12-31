@@ -16,6 +16,8 @@ final class UserEnumerationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Functions\when('sanitize_url')->returnArg();
+        Functions\when('wp_unslash')->returnArg();
         Functions\when('home_url')->justReturn('https://example.test/');
         Functions\when('wp_safe_redirect')->alias(static function (string $url): void {
             throw new RedirectException($url);
@@ -82,6 +84,34 @@ final class UserEnumerationTest extends TestCase
 
         self::assertEquals($results[0], $results[1]);
         self::assertEquals($results[0], $results[2]);
+    }
+
+    /** @dataProvider revealingLostPasswordErrors */
+    public function testLostPasswordRespondsAsIfTheEmailWasSent(string $code): void
+    {
+        $this->expectException(RedirectException::class);
+        $this->expectExceptionMessage('wp-login.php?checkemail=confirm');
+        (new UserEnumerationProtection())->hideAccountExistenceOnLostPassword(new \WP_Error($code, 'Details'));
+    }
+
+    public function revealingLostPasswordErrors(): array
+    {
+        return [['invalid_email'], ['invalidcombo'], ['no_password_reset'], ['could_not_save'], ['retrieve_password_email_failure']];
+    }
+
+    public function testLostPasswordKeepsUnrelatedErrorsOnly(): void
+    {
+        $errors = new \WP_Error('invalid_email', 'No account');
+        $errors->add('captcha', 'Wrong captcha');
+
+        (new UserEnumerationProtection())->hideAccountExistenceOnLostPassword($errors);
+        self::assertSame(['captcha'], $errors->get_error_codes());
+    }
+
+    public function testLostPasswordFormWithoutErrorsIsUntouched(): void
+    {
+        (new UserEnumerationProtection())->hideAccountExistenceOnLostPassword(new \WP_Error());
+        $this->addToAssertionCount(1);
     }
 
     public function testOtherAuthenticationResultsAreUntouched(): void

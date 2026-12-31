@@ -32,7 +32,7 @@ That's it. All features are enabled by default.
 | Disable XML-RPC and pingbacks | `secure_defaults_disable_xmlrpc` |
 | Restrict REST API to authenticated users only | `secure_defaults_restrict_rest_api` |
 | Hide `/wp/v2/users` REST endpoints from anonymous visitors | `secure_defaults_restrict_rest_users` |
-| Prevent user enumeration (`?author=N`, users sitemap, login errors) | `secure_defaults_prevent_user_enumeration` |
+| Prevent user enumeration (`?author=N`, users sitemap, login and lost password errors) | `secure_defaults_prevent_user_enumeration` |
 | Disable file editor in wp-admin (`DISALLOW_FILE_EDIT`) | `secure_defaults_admin_hardening` |
 | Remove dashboard widgets (Recent Comments, WP Events & News) | `secure_defaults_admin_hardening` |
 
@@ -133,6 +133,7 @@ These require server-level configuration and are intentionally outside the scope
 - **REST API**: Logged-in users (including the Gutenberg block editor) are never blocked. The restriction only applies to unauthenticated requests. Explicit authentication from other plugins (Application Passwords, OAuth) is respected.
 - **DISALLOW_FILE_EDIT**: Checked with `defined()` before defining — safe if already set in `wp-config.php`.
 - **No side effects on deactivation**: All changes are runtime hooks. Deactivating the plugin restores WordPress defaults immediately.
+- **Lost password**: The form always answers that the email was sent. If the mail server fails, visitors no longer see it: check your mail logs.
 - **Author archives**: Public `/author/name/` archives keep working by default; only unauthenticated `?author=N` probing is blocked.
 
 ---
