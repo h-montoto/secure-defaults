@@ -6,6 +6,7 @@ namespace SecureDefaults\Core;
 
 defined('ABSPATH') || exit;
 
+use SecureDefaults\Admin\SettingsPage;
 use SecureDefaults\Utils\Config;
 
 /**
@@ -15,6 +16,8 @@ final class Plugin
 {
     public function run(): void
     {
+        (new SettingsPage())->register();
+
         foreach (Config::modules() as $feature => $className) {
             if (Config::isEnabled($feature)) {
                 (new $className())->register();

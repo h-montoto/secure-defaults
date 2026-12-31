@@ -1,0 +1,31 @@
+.secure-defaults-2fa-qr {
+	max-width: 220px;
+	margin: 12px 0;
+}
+
+.secure-defaults-2fa-qr svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.secure-defaults-2fa-steps {
+	margin-left: 1.2em;
+}
+
+.secure-defaults-2fa-steps li {
+	margin-bottom: 12px;
+}
+
+.secure-defaults-2fa-key {
+	word-break: break-word;
+}
+
+.secure-defaults-2fa-codes {
+	display: inline-block;
+	margin: 12px 0;
+	padding: 12px 16px;
+	background: #f6f7f7;
+	font-size: 14px;
+	line-height: 1.7;
+}
