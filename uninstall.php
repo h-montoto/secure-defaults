@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Removes everything the plugin stores: two-factor data and settings.
+ * Removes everything the plugin stores: two-factor data, failed logins and settings.
  */
 
 defined('WP_UNINSTALL_PLUGIN') || exit;
@@ -21,8 +21,14 @@ foreach ($secure_defaults_sites as $secure_defaults_site) {
 
     delete_option('secure_defaults_2fa');
     delete_option('secure_defaults_2fa_enforced_since');
+    delete_option('secure_defaults_login_limit');
 
     if (is_multisite()) {
         restore_current_blog();
     }
 }
+
+global $wpdb;
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- removes the plugin's own table
+$wpdb->query("DROP TABLE IF EXISTS {$wpdb->base_prefix}secure_defaults_login_attempts");
+delete_site_option('secure_defaults_login_schema');

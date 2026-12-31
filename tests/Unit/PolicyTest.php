@@ -6,7 +6,7 @@ namespace SecureDefaults\Tests\Unit;
 
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
-use SecureDefaults\Admin\SettingsPage;
+use SecureDefaults\Admin\TwoFactorSection;
 use SecureDefaults\Tests\TestCase;
 use SecureDefaults\TwoFactor\Policy;
 use SecureDefaults\TwoFactor\TwoFactorModule;
@@ -91,7 +91,7 @@ final class PolicyTest extends TestCase
                 return ['administrator' => 'Administrator', 'editor' => 'Editor'];
             }
         });
-        $page = new SettingsPage();
+        $page = new TwoFactorSection();
 
         self::assertSame(
             ['required_roles' => ['editor'], 'grace_days' => 90],
