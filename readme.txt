@@ -20,7 +20,7 @@ Secure Defaults applies opinionated security hardening as a baseline for any Wor
 * Limit failed logins per user and IP address
 * Disable comments globally (all post types, REST endpoint, admin UI)
 * Disable XML-RPC and pingbacks
-* Restrict REST API to authenticated users only (Gutenberg-safe)
+* Restrict REST API to authenticated users, except a list of public routes (Gutenberg-safe)
 * Hide `/wp/v2/users` REST endpoints from anonymous visitors
 * Prevent user enumeration (`?author=N`, users sitemap, login and lost password errors)
 * Disable file editor in wp-admin (`DISALLOW_FILE_EDIT`)
@@ -66,6 +66,7 @@ Available filters:
 * `secure_defaults_disable_comments`
 * `secure_defaults_disable_xmlrpc`
 * `secure_defaults_restrict_rest_api`
+* `secure_defaults_public_rest_routes`
 * `secure_defaults_restrict_rest_users`
 * `secure_defaults_prevent_user_enumeration`
 * `secure_defaults_disable_author_archives` (off by default)
@@ -94,6 +95,12 @@ No. The QR code is drawn in your browser with the bundled [qrcode-generator](htt
 
 No. The REST API restriction only applies to unauthenticated requests. Logged-in users, including Gutenberg, are never blocked.
 
+= A plugin fails for visitors who are not logged in =
+
+It may need the REST API. The routes that Complianz needs are allowed by default. For other plugins, add theirs with the `secure_defaults_public_rest_routes` filter. End a route with `*` to allow everything below it:
+
+`add_filter('secure_defaults_public_rest_routes', fn (array $routes): array => [...$routes, '/my-forms/v1/submit']);`
+
 = Will this break other plugins that use XML-RPC? =
 
 Yes, intentionally. If you need XML-RPC for a specific plugin, disable the feature:
@@ -106,6 +113,10 @@ Yes. Deactivating the plugin immediately restores WordPress defaults. Two-factor
 == Screenshots ==
 
 == Changelog ==
+
+= Unreleased =
+* New: `secure_defaults_public_rest_routes` filter to allow REST API routes for anonymous visitors.
+* Fixed: the REST API restriction blocked the consent features of Complianz for visitors.
 
 = 0.1.0 =
 * New: two-factor authentication with Google Authenticator or any TOTP app. Mandatory for administrators and editors after 7 days.
