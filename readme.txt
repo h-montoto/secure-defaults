@@ -12,11 +12,12 @@ Baseline security hardening for WordPress. Disables comments, XML-RPC, restricts
 
 == Description ==
 
-Secure Defaults applies opinionated security hardening as a baseline for any WordPress installation. It works through WordPress hooks. The only data it stores is its own settings and each user's two-factor configuration, and both are removed when you uninstall it.
+Secure Defaults applies opinionated security hardening as a baseline for any WordPress installation. It works through WordPress hooks. The only data it stores is its own settings, each user's two-factor configuration and recent failed logins (with IPs and usernames hashed). All of it is removed when you uninstall it.
 
 **Security features:**
 
 * Two-factor authentication with Google Authenticator or any TOTP app, mandatory for administrators and editors after 7 days
+* Limit failed logins per user and IP address
 * Disable comments globally (all post types, REST endpoint, admin UI)
 * Disable XML-RPC and pingbacks
 * Restrict REST API to authenticated users only (Gutenberg-safe)
@@ -56,6 +57,9 @@ Add the relevant filter to your theme's `functions.php` or a site-specific plugi
 Available filters:
 
 * `secure_defaults_two_factor_auth`
+* `secure_defaults_login_attempt_limit`
+* `secure_defaults_login_attempt_limit_settings`
+* `secure_defaults_client_ip`
 * `secure_defaults_2fa_required_roles`
 * `secure_defaults_2fa_grace_days`
 * `secure_defaults_2fa_allow_application_passwords`
@@ -73,6 +77,10 @@ Available filters:
 = I lost my phone. How do I log in? =
 
 Use one of your recovery codes, or ask an administrator to reset two-factor authentication from your user profile. With server access, run `wp secure-defaults 2fa reset <user>` or add `define('SECURE_DEFAULTS_DISABLE_2FA', true);` to `wp-config.php`.
+
+= My site is behind Cloudflare or a proxy =
+
+Make sure your server restores the visitor's IP address, or provide it with the `secure_defaults_client_ip` filter. Otherwise all visitors share one address and could lock each other out after too many failed logins.
 
 = Why did my application passwords stop working? =
 

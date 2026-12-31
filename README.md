@@ -2,7 +2,7 @@
 
 A lightweight, production-ready WordPress plugin that applies opinionated security hardening as a baseline for any WordPress installation.
 
-It works through WordPress hooks. The only data it stores is its own settings and each user's two-factor configuration, and both are removed when you uninstall it. Deactivating the plugin restores the original behaviour.
+It works through WordPress hooks. The only data it stores is its own settings, each user's two-factor configuration and recent failed logins (with IPs and usernames hashed). All of it is removed when you uninstall it. Deactivating the plugin restores the original behaviour.
 
 ---
 
@@ -29,6 +29,7 @@ That's it. Every feature is enabled by default unless noted below.
 | Feature | Filter to disable |
 |---------|-------------------|
 | Two-factor authentication with an authenticator app | `secure_defaults_two_factor_auth` |
+| Limit failed logins per user and IP | `secure_defaults_login_attempt_limit` |
 | Disable comments globally (all post types, REST endpoint, admin UI) | `secure_defaults_disable_comments` |
 | Disable XML-RPC and pingbacks | `secure_defaults_disable_xmlrpc` |
 | Restrict REST API to authenticated users only | `secure_defaults_restrict_rest_api` |
@@ -87,6 +88,38 @@ Logins that do not go through `wp_signon()`, such as some magic-link or SSO plug
 
 ---
 
+## Login attempt limit
+
+| Limit | Default |
+|-------|---------|
+| Failures with the same username from the same IP | 5 |
+| Failures from the same IP, adding up all usernames | 20 |
+| Time locked | 15 minutes |
+
+Change them in the **Secure Defaults** menu, or by code:
+
+```php
+add_filter('secure_defaults_login_attempt_limit_settings', function (array $settings): array {
+    $settings['max_per_ip'] = 50;
+    return $settings;
+});
+```
+
+Unlock with WP-CLI: `wp secure-defaults login unlock --ip=<ip>`, `--username=<username>` or `--all`.
+
+The answer is the same whether or not the account exists. Accounts are never locked as a whole, because anyone could then keep their owner out. This means that the limit does little against attacks from many IPs: two-factor authentication is the protection there. IPv6 addresses are grouped by /64.
+
+### Behind Cloudflare or a reverse proxy
+
+If your server does not restore the visitor's IP, every visitor seems to come from the proxy and **they could lock each other out**. Configure it in the web server (`mod_remoteip`, `ngx_http_realip_module`) or provide it by code:
+
+```php
+// Only if ALL traffic goes through Cloudflare: otherwise visitors can forge this header
+add_filter('secure_defaults_client_ip', fn ($ip) => $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $ip);
+```
+
+---
+
 ## Configuration
 
 Every feature can be toggled via a WordPress filter. Add the relevant code to your theme's `functions.php` or a site-specific plugin.
@@ -94,6 +127,9 @@ Every feature can be toggled via a WordPress filter. Add the relevant code to yo
 ### Disable a single feature
 
 ```php
+// Do not limit failed logins
+add_filter('secure_defaults_login_attempt_limit', '__return_false');
+
 // Turn two-factor authentication off
 add_filter('secure_defaults_two_factor_auth', '__return_false');
 
@@ -130,6 +166,7 @@ add_filter('secure_defaults_disable_embeds', '__return_false');
 ```php
 $features = [
     'two_factor_auth',
+    'login_attempt_limit',
     'disable_comments',
     'disable_xmlrpc',
     'restrict_rest_api',
