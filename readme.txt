@@ -2,8 +2,8 @@
 Contributors: hmontoto
 Tags: security, hardening, two-factor, xmlrpc, rest-api
 Requires at least: 6.0
-Tested up to: 6.9
-Stable tag: 0.0.1
+Tested up to: 7.2
+Stable tag: 0.1.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -107,10 +107,24 @@ Yes. Deactivating the plugin immediately restores WordPress defaults. Two-factor
 
 == Changelog ==
 
+= 0.1.0 =
+* New: two-factor authentication with Google Authenticator or any TOTP app. Mandatory for administrators and editors after 7 days.
+* New: limit of failed logins per user and IP address, with support for Cloudflare and trusted proxies.
+* New: "Secure Defaults" menu with the settings of both features.
+* New: optional filter to disable author archives.
+* Changed: application passwords are turned off for the roles that must use two-factor authentication.
+* Changed: the users REST endpoints are only hidden from anonymous visitors, so the block editor works in full.
+* Fixed: filters added in a theme's functions.php had no effect.
+* Fixed: usernames could be discovered through author queries, the users sitemap, and login and lost password errors.
+* Fixed: HTML from untrusted oEmbed providers was not sanitised.
+
 = 0.0.1 =
 * Initial release.
 
 == Upgrade Notice ==
+
+= 0.1.0 =
+Administrators and editors will have 7 days to set up two-factor authentication. Their application passwords stop working.
 
 = 0.0.1 =
 Initial release.
