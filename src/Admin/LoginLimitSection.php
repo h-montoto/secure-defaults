@@ -6,6 +6,8 @@ namespace SecureDefaults\Admin;
 
 defined('ABSPATH') || exit;
 
+use SecureDefaults\LoginLimit\ClientIp;
+use SecureDefaults\LoginLimit\IpRange;
 use SecureDefaults\LoginLimit\Settings;
 use SecureDefaults\Utils\Config;
 
@@ -17,8 +19,32 @@ final class LoginLimitSection implements SettingsSection
     {
         register_setting(self::GROUP, Settings::OPTION, [
             'type'              => 'array',
-            'sanitize_callback' => [Settings::class, 'normalise'],
+            'sanitize_callback' => [$this, 'sanitize'],
         ]);
+    }
+
+    /**
+     * @param mixed $input
+     * @return array<string, mixed>
+     */
+    public function sanitize($input): array
+    {
+        $proxies = Settings::proxyList(is_array($input) ? $input['trusted_proxies'] ?? [] : []);
+        $rejected = array_filter($proxies, static fn (string $proxy): bool => null === IpRange::canonicalRange($proxy));
+
+        if ([] !== $rejected) {
+            add_settings_error(
+                Settings::OPTION,
+                'invalid_proxies',
+                esc_html(sprintf(
+                    /* translators: %s: list of addresses */
+                    __('These trusted proxies were ignored because they are not valid or cover too many addresses: %s', 'secure-defaults'),
+                    implode(', ', $rejected)
+                ))
+            );
+        }
+
+        return Settings::normalise($input);
     }
 
     public function render(): void
@@ -42,6 +68,7 @@ final class LoginLimitSection implements SettingsSection
             );
         }
 
+        $this->renderDetectedAddress();
         echo '<form method="post" action="options.php">';
         settings_fields(self::GROUP);
         ?>
@@ -78,10 +105,40 @@ final class LoginLimitSection implements SettingsSection
                 __('Failures are also counted over this period.', 'secure-defaults')
             );
             ?>
+            <tr>
+                <th scope="row"><label for="secure-defaults-trusted-proxies"><?php esc_html_e('Trusted proxies', 'secure-defaults'); ?></label></th>
+                <td>
+                    <textarea class="code" rows="3" cols="40" id="secure-defaults-trusted-proxies"
+                              name="<?php echo esc_attr(Settings::OPTION); ?>[trusted_proxies]"><?php echo esc_textarea(implode("\n", $settings['trusted_proxies'])); ?></textarea>
+                    <p class="description"><?php esc_html_e('One IP address or CIDR range per line. Leave it empty if you have no proxy or only use Cloudflare, which is recognised automatically.', 'secure-defaults'); ?></p>
+                </td>
+            </tr>
         </table>
         <?php
         submit_button();
         echo '</form>';
+    }
+
+    private function renderDetectedAddress(): void
+    {
+        printf(
+            '<p>%s <code>%s</code></p>',
+            esc_html__('Your detected IP address:', 'secure-defaults'),
+            esc_html((string) ClientIp::visitor())
+        );
+
+        if (!ClientIp::isBehindUnresolvedProxy()) {
+            return;
+        }
+
+        printf(
+            '<div class="notice notice-warning inline"><p>%s</p></div>',
+            esc_html(sprintf(
+                /* translators: %s: IP address */
+                __('This site seems to be behind a proxy, so its visitors share the address %s and could lock each other out. If it is the address of your proxy and not your own, add it to the trusted proxies. If it is already there, the proxy must send the X-Forwarded-For header.', 'secure-defaults'),
+                (string) ClientIp::connection()
+            ))
+        );
     }
 
     private function renderNumber(string $key, int $value, string $label, string $description): void

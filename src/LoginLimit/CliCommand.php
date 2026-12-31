@@ -38,11 +38,13 @@ final class CliCommand
         }
 
         if (null !== $ip) {
-            $ip = ClientIp::normalise((string) $ip);
+            $ip = IpRange::canonicalIp((string) $ip);
 
             if (null === $ip) {
                 \WP_CLI::error('Invalid IP address.');
             }
+
+            $ip = ClientIp::group($ip);
         }
 
         AttemptStore::install();

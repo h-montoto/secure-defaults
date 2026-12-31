@@ -8,6 +8,7 @@ use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use SecureDefaults\LoginLimit\AttemptStore;
 use SecureDefaults\LoginLimit\ClientIp;
+use SecureDefaults\LoginLimit\IpRange;
 use SecureDefaults\LoginLimit\LockRule;
 use SecureDefaults\LoginLimit\LoginAttemptLimiter;
 use SecureDefaults\LoginLimit\Settings;
@@ -86,7 +87,8 @@ final class LoginLimitTest extends TestCase
     /** @dataProvider addresses */
     public function testAddressNormalisation(string $ip, ?string $expected): void
     {
-        self::assertSame($expected, ClientIp::normalise($ip));
+        $canonical = IpRange::canonicalIp($ip);
+        self::assertSame($expected, null === $canonical ? null : ClientIp::group($canonical));
     }
 
     public function addresses(): array
@@ -163,7 +165,7 @@ final class LoginLimitTest extends TestCase
     {
         self::assertSame(Settings::DEFAULTS, Settings::normalise('garbage'));
         self::assertSame(
-            ['enabled' => false, 'max_per_user' => 1, 'max_per_ip' => 1000, 'lockout_minutes' => 15],
+            ['enabled' => false, 'max_per_user' => 1, 'max_per_ip' => 1000, 'lockout_minutes' => 15, 'trusted_proxies' => []],
             Settings::normalise(['enabled' => '0', 'max_per_user' => '0', 'max_per_ip' => '99999', 'lockout_minutes' => ['x']])
         );
     }

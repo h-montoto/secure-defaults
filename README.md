@@ -111,11 +111,19 @@ The answer is the same whether or not the account exists. Accounts are never loc
 
 ### Behind Cloudflare or a reverse proxy
 
-If your server does not restore the visitor's IP, every visitor seems to come from the proxy and **they could lock each other out**. Configure it in the web server (`mod_remoteip`, `ngx_http_realip_module`) or provide it by code:
+| Your site | What to do |
+|-----------|------------|
+| No proxy | Nothing |
+| Cloudflare | Nothing: its addresses are recognised |
+| Another proxy, and the web server restores the visitor's IP (`mod_remoteip`, `ngx_http_realip_module`) | Nothing |
+| Another proxy, without restoring the IP (also between Cloudflare and WordPress) | Add the proxy's address to **Trusted proxies** in the **Secure Defaults** menu |
+
+The menu shows the IP address detected for you, and warns if there seems to be a proxy that is not configured. Until you add it, its visitors share an address and **could lock each other out**.
+
+Proxy headers are ignored unless the connection comes from Cloudflare or a trusted proxy, because anyone can forge them. Trusted proxies must send `X-Forwarded-For`. For anything else, provide the address by code:
 
 ```php
-// Only if ALL traffic goes through Cloudflare: otherwise visitors can forge this header
-add_filter('secure_defaults_client_ip', fn ($ip) => $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $ip);
+add_filter('secure_defaults_client_ip', fn (string $ip): string => my_visitor_ip() ?? $ip);
 ```
 
 ---

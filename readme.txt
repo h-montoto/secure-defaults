@@ -80,7 +80,7 @@ Use one of your recovery codes, or ask an administrator to reset two-factor auth
 
 = My site is behind Cloudflare or a proxy =
 
-Make sure your server restores the visitor's IP address, or provide it with the `secure_defaults_client_ip` filter. Otherwise all visitors share one address and could lock each other out after too many failed logins.
+Cloudflare is recognised automatically. For other proxies, check the IP address shown in the **Secure Defaults** menu: if it is not yours, add the proxy's address to "Trusted proxies". Otherwise all visitors share one address and could lock each other out after too many failed logins.
 
 = Why did my application passwords stop working? =
 
