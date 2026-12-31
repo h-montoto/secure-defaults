@@ -6,13 +6,15 @@ namespace SecureDefaults\Security;
 
 defined('ABSPATH') || exit;
 
+use SecureDefaults\Core\Module;
+
 /**
  * Applies admin-area hardening measures.
  *
  * - Disables the theme/plugin file editor (DISALLOW_FILE_EDIT).
  * - Removes noisy dashboard widgets (Recent Comments, WP Events & News).
  */
-final class AdminHardener
+final class AdminHardener implements Module
 {
     public function register(): void
     {

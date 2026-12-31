@@ -9,3 +9,4 @@ vendor/
 node_modules/
 .phpunit.result.cache
 plan.md
+.claude/settings.local.json

@@ -6,6 +6,8 @@ namespace SecureDefaults\Cleanup;
 
 defined('ABSPATH') || exit;
 
+use SecureDefaults\Core\Module;
+
 /**
  * Removes unnecessary tags and links from the HTML <head>.
  *
@@ -20,7 +22,7 @@ defined('ABSPATH') || exit;
  * All remove_action() calls are deferred to init priority 99 to guarantee
  * that WordPress core has already added these hooks before we remove them.
  */
-final class HeadCleanup
+final class HeadCleanup implements Module
 {
     public function register(): void
     {
