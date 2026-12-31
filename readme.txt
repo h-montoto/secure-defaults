@@ -3,7 +3,7 @@ Contributors: hmontoto
 Tags: security, hardening, two-factor, xmlrpc, rest-api
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -114,7 +114,7 @@ Yes. Deactivating the plugin immediately restores WordPress defaults. Two-factor
 
 == Changelog ==
 
-= Unreleased =
+= 0.1.1 =
 * New: `secure_defaults_public_rest_routes` filter to allow REST API routes for anonymous visitors.
 * Fixed: the REST API restriction blocked the consent features of Complianz for visitors.
 
@@ -133,6 +133,9 @@ Yes. Deactivating the plugin immediately restores WordPress defaults. Two-factor
 * Initial release.
 
 == Upgrade Notice ==
+
+= 0.1.1 =
+Fixes the consent features of Complianz for visitors who are not logged in.
 
 = 0.1.0 =
 Administrators and editors will have 7 days to set up two-factor authentication. Their application passwords stop working.
