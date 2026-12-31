@@ -15,6 +15,7 @@ final class RestApiHardenerTest extends TestCase
     {
         parent::setUp();
         Functions\when('is_user_logged_in')->justReturn(false);
+        Functions\when('get_option')->alias(static fn (string $name, $default = false) => $default);
     }
 
     protected function tearDown(): void
@@ -140,6 +141,22 @@ final class RestApiHardenerTest extends TestCase
     public function testPublicRoutesCanBeRemovedWithTheFilter(): void
     {
         Filters\expectApplied('secure_defaults_public_rest_routes')->andReturn([]);
+        $this->requestRoute('/complianz/v1/banner');
+        $this->assertBlocked();
+    }
+
+    public function testSavedRoutesAreAllowed(): void
+    {
+        Functions\when('get_option')->justReturn(['routes' => ['/forms/v1/*']]);
+        $this->requestRoute('/forms/v1/send');
+        $this->assertAllowed();
+        $this->requestRoute('/wp/v2/posts');
+        $this->assertBlocked();
+    }
+
+    public function testComplianzRoutesCanBeTurnedOff(): void
+    {
+        Functions\when('get_option')->justReturn(['allow_complianz' => false]);
         $this->requestRoute('/complianz/v1/banner');
         $this->assertBlocked();
     }

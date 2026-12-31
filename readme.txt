@@ -3,7 +3,7 @@ Contributors: hmontoto
 Tags: security, hardening, two-factor, xmlrpc, rest-api
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,7 +20,7 @@ Secure Defaults applies opinionated security hardening as a baseline for any Wor
 * Limit failed logins per user and IP address
 * Disable comments globally (all post types, REST endpoint, admin UI)
 * Disable XML-RPC and pingbacks
-* Restrict REST API to authenticated users, except a list of public routes (Gutenberg-safe)
+* Restrict REST API to authenticated users, except the public routes you choose (Gutenberg-safe)
 * Hide `/wp/v2/users` REST endpoints from anonymous visitors
 * Prevent user enumeration (`?author=N`, users sitemap, login and lost password errors)
 * Disable file editor in wp-admin (`DISALLOW_FILE_EDIT`)
@@ -44,7 +44,7 @@ See the full filter list in the FAQ section.
 1. Upload the plugin folder to `/wp-content/plugins/`.
 2. Activate the plugin from **Plugins > Installed Plugins**.
 
-Features are enabled by default. Use the **Secure Defaults** menu to choose which roles must use two-factor authentication.
+Features are enabled by default. Use the **Secure Defaults** menu to choose which roles must use two-factor authentication, the login limits and the public REST API routes.
 
 == Frequently Asked Questions ==
 
@@ -97,7 +97,7 @@ No. The REST API restriction only applies to unauthenticated requests. Logged-in
 
 = A plugin fails for visitors who are not logged in =
 
-It may need the REST API. The routes that Complianz needs are allowed by default. For other plugins, add theirs with the `secure_defaults_public_rest_routes` filter. End a route with `*` to allow everything below it:
+It may need the REST API. The routes that Complianz needs are allowed by default. For other plugins, add theirs under **REST API** in the **Secure Defaults** menu. End a route with `/*` to allow everything below it. You can also use a filter:
 
 `add_filter('secure_defaults_public_rest_routes', fn (array $routes): array => [...$routes, '/my-forms/v1/submit']);`
 
@@ -113,6 +113,9 @@ Yes. Deactivating the plugin immediately restores WordPress defaults. Two-factor
 == Screenshots ==
 
 == Changelog ==
+
+= 0.2.0 =
+* New: settings to choose which REST API routes visitors can use, in the "Secure Defaults" menu.
 
 = 0.1.1 =
 * New: `secure_defaults_public_rest_routes` filter to allow REST API routes for anonymous visitors.
@@ -133,6 +136,9 @@ Yes. Deactivating the plugin immediately restores WordPress defaults. Two-factor
 * Initial release.
 
 == Upgrade Notice ==
+
+= 0.2.0 =
+Choose the public REST API routes from the "Secure Defaults" menu.
 
 = 0.1.1 =
 Fixes the consent features of Complianz for visitors who are not logged in.

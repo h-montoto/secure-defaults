@@ -6,6 +6,8 @@ namespace SecureDefaults\LoginLimit;
 
 defined('ABSPATH') || exit;
 
+use SecureDefaults\Utils\TextList;
+
 /**
  * Limits saved in the settings page, which code can override with a filter.
  */
@@ -53,22 +55,9 @@ final class Settings
             'lockout_minutes' => self::integer($settings, 'lockout_minutes', self::MAX_MINUTES),
             'trusted_proxies' => array_values(array_unique(array_filter(array_map(
                 [IpRange::class, 'canonicalRange'],
-                self::proxyList($settings['trusted_proxies'] ?? [])
+                TextList::parse($settings['trusted_proxies'] ?? [])
             )))),
         ];
-    }
-
-    /**
-     * Proxies as written, valid or not. The settings form sends them as text.
-     *
-     * @param mixed $proxies
-     * @return list<string>
-     */
-    public static function proxyList($proxies): array
-    {
-        $proxies = is_string($proxies) ? preg_split('/[\s,]+/', $proxies) : $proxies;
-
-        return array_values(array_filter((array) $proxies, static fn ($proxy): bool => is_string($proxy) && '' !== $proxy));
     }
 
     /** @param array<string, mixed> $settings */

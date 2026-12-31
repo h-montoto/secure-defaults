@@ -20,7 +20,7 @@ final class SettingsPage implements Module
 
     public function __construct()
     {
-        $this->sections = [new TwoFactorSection(), new LoginLimitSection()];
+        $this->sections = [new TwoFactorSection(), new LoginLimitSection(), new RestApiSection()];
     }
 
     public function register(): void
